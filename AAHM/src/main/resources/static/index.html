@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AAHM - Video Streaming Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-left">
+            <button id="menuToggle" class="icon-btn" title="Toggle Menu">☰</button>
+            <a href="#" class="brand" onclick="resetHome()">
+                <svg class="aahm-logo" width="36" height="36" viewBox="0 0 64 64" fill="none">
+                    <defs>
+                        <linearGradient id="aahmGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#06B6D4"/>
+                            <stop offset="100%" stop-color="#8B5CF6"/>
+                        </linearGradient>
+                    </defs>
+                    <polygon points="32,3 58,18 58,46 32,61 6,46 6,18" fill="url(#aahmGrad)"/>
+                    <path d="M32 16L45 46H38.5L35.8 39.5H28.2L25.5 46H19L32 16ZM32 25.5L29.8 34H34.2L32 25.5Z" fill="#FFFFFF"/>
+                    <circle cx="32" cy="11" r="2.2" fill="#FFFFFF"/>
+                </svg>
+                <span class="brand-name">AAHM</span>
+            </a>
+        </div>
+
+        <div class="nav-center">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search videos, channels..." onkeyup="handleSearchKey(event)">
+                <button class="search-btn" onclick="executeSearch()">Search</button>
+            </div>
+        </div>
+
+        <div class="nav-right">
+            <button class="create-btn" onclick="openUploadModal()">+ Upload Video</button>
+            <button id="themeToggle" class="icon-btn" onclick="toggleTheme()" title="Switch Theme">☀️</button>
+            <div class="avatar">A</div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <aside id="sidebar" class="sidebar">
+            <div class="side-item active" data-filter="all" onclick="selectNav(this, 'all')">🏠 Home</div>
+            <div class="side-item" data-filter="subscribed" onclick="selectNav(this, 'subscribed')">📺 Subscriptions</div>
+            <div class="side-item" data-filter="watchLater" onclick="selectNav(this, 'watchLater')">🕒 Watch Later</div>
+            <hr>
+            <div class="side-label">EXPLORE</div>
+            <div class="side-item" onclick="filterByCategory('Technology')">💻 Technology</div>
+            <div class="side-item" onclick="filterByCategory('Programming')">⌨️ Programming</div>
+            <div class="side-item" onclick="filterByCategory('Music')">🎵 Music</div>
+            <div class="side-item" onclick="filterByCategory('Gaming')">🎮 Gaming</div>
+            <div class="side-item" onclick="filterByCategory('Engineering')">⚙️ Engineering</div>
+            <div class="side-item" onclick="filterByCategory('Education')">📚 Education</div>
+        </aside>
+
+        <main class="main-content">
+            <div id="categoryBar" class="category-bar">
+                <button class="pill active" onclick="filterByCategory('All', this)">All</button>
+                <button class="pill" onclick="filterByCategory('Technology', this)">Technology</button>
+                <button class="pill" onclick="filterByCategory('Programming', this)">Programming</button>
+                <button class="pill" onclick="filterByCategory('Music', this)">Music</button>
+                <button class="pill" onclick="filterByCategory('Gaming', this)">Gaming</button>
+                <button class="pill" onclick="filterByCategory('Engineering', this)">Engineering</button>
+                <button class="pill" onclick="filterByCategory('Education', this)">Education</button>
+            </div>
+
+            <section id="homeView" class="video-grid"></section>
+            <section id="watchView" class="watch-layout hidden">
+                <div class="watch-primary">
+                    <div class="player-wrapper">
+                        <video id="mainPlayer" controls autoplay></video>
+                    </div>
+                    <h1 id="watchTitle" class="watch-title"></h1>
+                    <div class="watch-meta-bar">
+                        <div class="channel-info">
+                            <div id="watchChannelAvatar" class="channel-avatar">C</div>
+                            <div>
+                                <div id="watchChannelName" class="channel-name"></div>
+                                <div id="watchViews" class="view-count"></div>
+                            </div>
+                            <button id="subBtn" class="sub-btn" onclick="toggleSubscribe()">Subscribe</button>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="action-pill" onclick="likeCurrentVideo()">👍 <span id="likeCount">0</span></button>
+                            <button class="action-pill" onclick="dislikeCurrentVideo()">👎 <span id="dislikeCount">0</span></button>
+                            <button id="watchLaterBtn" class="action-pill" onclick="toggleWatchLater()">🕒 Save</button>
+                            <button class="action-pill danger" onclick="deleteCurrentVideo()">🗑️ Delete</button>
+                        </div>
+                    </div>
+
+                    <div class="description-box">
+                        <div id="watchCategory" class="category-tag"></div>
+                        <p id="watchDescription"></p>
+                    </div>
+
+                    <div class="comments-section">
+                        <h3>Comments (<span id="commentTotal">0</span>)</h3>
+                        <div class="comment-form">
+                            <input type="text" id="commentAuthor" placeholder="Your name" value="AAHM Viewer">
+                            <input type="text" id="commentText" placeholder="Add a public comment...">
+                            <button onclick="postComment()">Comment</button>
+                        </div>
+                        <div id="commentList" class="comment-list"></div>
+                    </div>
+                </div>
+
+                <div class="watch-secondary">
+                    <h3>Up Next on AAHM</h3>
+                    <div id="upNextList" class="up-next-list"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="uploadModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Upload Video to AAHM</h2>
+                <button class="close-btn" onclick="closeUploadModal()">✕</button>
+            </div>
+            <form id="uploadForm" onsubmit="submitVideoUpload(event)">
+                <label>Video Title *</label>
+                <input type="text" id="vidTitle" required placeholder="Enter video title">
+
+                <label>Channel Name *</label>
+                <input type="text" id="vidChannel" required placeholder="Enter your channel name">
+
+                <label>Category</label>
+                <select id="vidCategory">
+                    <option value="Technology">Technology</option>
+                    <option value="Programming">Programming</option>
+                    <option value="Music">Music</option>
+                    <option value="Gaming">Gaming</option>
+                    <option value="Engineering">Engineering</option>
+                    <option value="Education">Education</option>
+                </select>
+
+                <label>Description</label>
+                <textarea id="vidDesc" rows="3" placeholder="Tell viewers about your video"></textarea>
+
+                <label>Select Video File *</label>
+                <input type="file" id="vidFile" accept="video/*" required>
+
+                <div id="uploadStatus" class="upload-status"></div>
+                <div class="modal-actions">
+                    <button type="button" class="cancel-btn" onclick="closeUploadModal()">Cancel</button>
+                    <button type="submit" id="uploadSubmitBtn" class="submit-btn">Publish Video</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
